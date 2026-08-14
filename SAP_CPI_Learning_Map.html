@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP CPI Learning Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E1A; --bg-2:#0D1324; --surface:#131A2E; --surface-2:#171F37;
+    --line:#26304C; --ink:#E8ECF5; --muted:#8A93AB; --muted-2:#5E6884;
+    --done:#34D399; --warn:#F5A623; --gap:#F0803C;
+    --shadow:0 18px 40px -20px rgba(0,0,0,.7); --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1100px 600px at 78% -8%, rgba(76,125,240,.10), transparent 60%),
+      radial-gradient(900px 500px at 8% 108%, rgba(245,166,35,.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding:clamp(18px,4vw,54px) clamp(14px,4vw,40px) 80px;
+  }
+  .wrap{max-width:940px;margin:0 auto}
+
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted-2);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--line)}
+  h1{font-family:"Space Grotesk",sans-serif;font-weight:700;
+    font-size:clamp(30px,6vw,52px);line-height:1.02;letter-spacing:-.02em;margin-bottom:14px}
+  h1 .glow{background:linear-gradient(92deg,#4C7DF0,#1CB6AC 55%,#F5A623);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:62ch;font-size:clamp(15px,1.8vw,17px)}
+
+  .dash{margin:30px 0 8px;background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+  .dash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .dash-pct{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:-.02em}
+  .dash-pct span{font-size:18px;color:var(--muted);font-weight:500}
+  .dash-meta{text-align:right;font-size:13px;color:var(--muted)}
+  .dash-meta b{color:var(--ink);font-weight:600}
+  .bar{height:9px;border-radius:20px;background:#0A1122;overflow:hidden;border:1px solid var(--line)}
+  .bar-fill{height:100%;width:0;border-radius:20px;
+    background:linear-gradient(90deg,#4C7DF0,#1CB6AC 50%,#F5A623);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .next{margin-top:16px;display:flex;gap:12px;align-items:flex-start;
+    background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+  .next-tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:#0A0E1A;background:var(--warn);padding:4px 8px;border-radius:6px;font-weight:600;white-space:nowrap;margin-top:1px}
+  .next-body{color:var(--muted)} .next-body b{color:var(--ink)}
+  .dash-actions{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+  .dash-actions button{background:none;border:none;color:var(--muted-2);cursor:pointer;
+    font-family:"IBM Plex Mono",monospace;letter-spacing:.04em;padding:0;text-decoration:underline;text-underline-offset:3px}
+  .dash-actions button:hover{color:var(--ink)}
+  .store-note{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted-2);display:flex;align-items:center;gap:7px}
+  .store-note .led{width:7px;height:7px;border-radius:50%;background:var(--done);flex:none;box-shadow:0 0 8px var(--done)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px 20px;margin:22px 2px 6px;font-size:12.5px;color:var(--muted)}
+  .legend i{display:inline-flex;align-items:center;gap:7px;font-style:normal}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+  .dot.d-done{background:var(--done)} .dot.d-here{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+  .dot.d-gap{background:var(--gap)} .dot.d-next{background:#2a3350;border:1px solid var(--line)}
+
+  .track{position:relative;margin-top:26px;padding-left:6px}
+  .stop{position:relative;padding-left:56px;padding-bottom:14px}
+  .stop::before{content:"";position:absolute;left:19px;top:2px;bottom:-14px;width:3px;background:var(--line);border-radius:3px}
+  .stop:last-child::before{bottom:auto;height:34px}
+  .stop.traveled::before{background:linear-gradient(180deg,var(--rail-a,#4C7DF0),var(--rail-b,#1CB6AC))}
+  .node{position:absolute;left:8px;top:2px;width:26px;height:26px;border-radius:50%;
+    background:var(--bg);border:3px solid var(--c,#4C7DF0);display:flex;align-items:center;justify-content:center;z-index:2;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--c,#4C7DF0);transition:transform .25s,box-shadow .25s}
+  .stop.done .node{background:var(--c);color:#0A0E1A;box-shadow:0 0 16px -2px var(--c)}
+  .stop.here .node{background:var(--bg);border-color:#fff;color:#fff;
+    box-shadow:0 0 0 4px rgba(255,255,255,.14),0 0 22px -2px rgba(255,255,255,.4);animation:pulse 2.2s ease-in-out infinite}
+  .stop.gap .node{border-color:var(--gap);color:var(--gap)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.14),0 0 18px -2px rgba(255,255,255,.35)}
+    50%{box-shadow:0 0 0 7px rgba(255,255,255,.05),0 0 30px 0 rgba(255,255,255,.55)}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;transition:border-color .2s}
+  .stop.here .card{border-color:rgba(255,255,255,.28)}
+  .stop.done .card{background:linear-gradient(180deg,var(--surface),var(--bg-2))}
+  .head{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+  .head:hover{background:var(--surface-2)}
+  .head-main{flex:1;min-width:0}
+  .wk{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(16px,2.4vw,19px);letter-spacing:-.01em;margin:1px 0}
+  .tag{font-size:13px;color:var(--muted)}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    padding:5px 9px;border-radius:20px;white-space:nowrap;font-weight:600;flex:none;border:1px solid transparent}
+  .badge.b-done{color:var(--done);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3)}
+  .badge.b-here{color:#0A0E1A;background:#fff}
+  .badge.b-gap{color:var(--gap);background:rgba(240,128,60,.1);border-color:rgba(240,128,60,.35)}
+  .badge.b-next{color:var(--muted);background:var(--bg-2);border-color:var(--line)}
+  .chev{color:var(--muted-2);flex:none;transition:transform .25s}
+  .stop.open .chev{transform:rotate(90deg)}
+
+  .body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .body-inner{padding:2px 18px 18px}
+  .prog-line{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .mini{flex:1;height:5px;border-radius:20px;background:#0A1122;overflow:hidden;border:1px solid var(--line)}
+  .mini-fill{height:100%;width:0;border-radius:20px;background:var(--c);transition:width .5s}
+  .mini-txt{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+
+  .group-label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted-2);margin:16px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+  .group-label.first{border-top:none;padding-top:6px;margin-top:8px}
+
+  .skill{display:flex;align-items:flex-start;gap:11px;padding:8px 0;cursor:pointer}
+  .check{flex:none;width:19px;height:19px;border-radius:6px;border:1.5px solid var(--muted-2);
+    margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .skill:hover .check{border-color:var(--c)}
+  .skill.on .check{background:var(--c);border-color:var(--c)}
+  .check svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:.18s}
+  .skill.on .check svg{opacity:1;transform:scale(1)}
+  .skill-txt{font-size:13.5px;color:var(--ink)}
+  .skill.on .skill-txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted-2)}
+
+  .done-sig{margin-top:16px;background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:11px 14px}
+  .done-sig .ds-label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);margin-bottom:3px}
+  .done-sig .ds-txt{font-size:13.5px;color:var(--ink)}
+
+  .footnote{margin-top:34px;color:var(--muted-2);font-size:12.5px;text-align:center;line-height:1.7;font-family:"IBM Plex Mono",monospace}
+
+  @media (max-width:560px){.dash-pct{font-size:34px}.stop{padding-left:48px}.node{left:6px}.stop::before{left:17px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Cloud Integration &middot; full path &middot; 4 months</div>
+  <h1>The SAP CPI <span class="glow">Learning Map</span></h1>
+  <p class="lede">Every subtopic from Base Camp to Capstone, grouped so it stays walkable. You're the message packet moving down the rail. Tick a skill and it saves itself. The map always shows where you are and flags anything you skipped.</p>
+
+  <div class="dash">
+    <div class="dash-top">
+      <div class="dash-pct" id="pct">0<span>%</span></div>
+      <div class="dash-meta">
+        <div><b id="skillsDone">0</b> of <b id="skillsTotal">0</b> skills</div>
+        <div><b id="stopsDone">0</b> of 11 stops cleared</div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="next" id="nextBox">
+      <span class="next-tag">Next</span>
+      <div class="next-body" id="nextBody">Start at Base Camp.</div>
+    </div>
+    <div class="dash-actions">
+      <button id="expandAll">Expand all</button>
+      <button id="collapseAll">Collapse all</button>
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <button id="resetBtn">Reset</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
+    <div class="store-note"><span class="led"></span><span id="storeMsg">Checking where progress saves…</span></div>
+  </div>
+
+  <div class="legend">
+    <i><span class="dot d-here"></span>You are here</i>
+    <i><span class="dot d-done"></span>Cleared</i>
+    <i><span class="dot d-gap"></span>Skipped &mdash; revisit</i>
+    <i><span class="dot d-next"></span>Ahead</i>
+  </div>
+
+  <div class="track" id="track"></div>
+  <div class="footnote">Progress saves automatically &middot; export a backup after big sessions &middot; depth is earned one green light at a time</div>
+</div>
+
+<script>
+const STOPS = [
+ { n:0, name:"Base Camp", wk:"Week 1", c:"#4C7DF0", tag:"Get in the door and see the whole board.",
+   groups:[
+     { g:"Access & setup", skills:[
+       "Create a BTP trial / free-tier account",
+       "Set up a subaccount and entitlements",
+       "Activate the Integration Suite service",
+       "Activate the Cloud Integration capability",
+       "Assign role collections to your user"]},
+     { g:"The landscape", skills:[
+       "What integration and iPaaS actually are",
+       "Where CPI sits vs PI/PO, API Management, Event Mesh",
+       "Integration styles: A2A, B2B, data, event-driven",
+       "Sync vs async at a glance"]},
+     { g:"The workspace", skills:[
+       "Tour Design, Monitor, Settings, Discover",
+       "Integration Packages — the container concept",
+       "Prebuilt content on SAP Business Accelerator Hub",
+       "Data residency & tenant region — why it matters early"]}
+   ], done:"You've logged in and can explain what CPI does, plus one reason region matters." },
+
+ { n:1, name:"The Message Model", wk:"Weeks 1–2", c:"#3D8BEF", tag:"The one mental model everything hangs on.",
+   groups:[
+     { g:"The Exchange", skills:[
+       "The Exchange and the Message object",
+       "Body — the payload being worked on",
+       "Headers — metadata that can leave to the receiver",
+       "Properties — internal-only working memory",
+       "Attachments"]},
+     { g:"Scope rules that bite", skills:[
+       "Headers travel to the receiver; properties stay inside",
+       "The body is a single mutating payload, not a stack",
+       "Header size limits and the HTTP-receiver risk"]},
+     { g:"How systems talk", skills:[
+       "Request-reply vs fire-and-forget",
+       "Polling vs push",
+       "Protocol overview: HTTP, SFTP, mail, messaging"]},
+     { g:"Expressions", skills:[
+       "Camel Simple: ${body}, ${header.x}, ${property.x}",
+       "Dynamic values like ${date:now:...}",
+       "XPath basics for pulling one field from XML",
+       "Data types & conversion: String vs Stream vs bytes"]}
+   ], done:"You can explain header vs property with no notes and write a Simple expression from memory." },
+
+ { n:2, name:"Your First iFlow", wk:"Weeks 2–3", c:"#2E9AE0", tag:"First green light. Deploy something that runs.",
+   groups:[
+     { g:"Anatomy", skills:[
+       "Sender and receiver participants",
+       "The integration process pool",
+       "Start and end events",
+       "Sequence flow",
+       "Message Exchange Pattern: in-only vs in-out"]},
+     { g:"Build & test", skills:[
+       "Add steps from the palette",
+       "Content Modifier — set Body, Header, Property",
+       "Execution order (Header → Property → Body) and the same-step trap",
+       "Simulation: set start/end points, feed a test payload",
+       "Read the Exchange in the envelope"]},
+     { g:"Ship & save", skills:[
+       "Deploy an iFlow",
+       "Save vs Save as version",
+       "Hit the endpoint with Postman"]}
+   ], done:"You deployed a flow, watched a green run, and saved a version." },
+
+ { n:3, name:"Adapters & Connections", wk:"Weeks 3–5", c:"#23A9C9", tag:"Plug into the outside world.",
+   groups:[
+     { g:"Core adapters", skills:[
+       "Sender vs receiver adapters — the direction rule",
+       "HTTPS (sender and receiver)",
+       "OData V2/V4: $filter, $select, pagination",
+       "SOAP: WSDL, SOAP 1.x",
+       "SFTP / File: pickup, archive, idempotent read"]},
+     { g:"SAP & messaging adapters", skills:[
+       "IDoc",
+       "RFC",
+       "Mail (IMAP / POP / SMTP)",
+       "ProcessDirect — modularising big flows",
+       "JMS and AMQP"]},
+     { g:"Connectivity", skills:[
+       "Cloud Connector — reaching on-premise systems",
+       "Principal propagation (concept)",
+       "Pull live data from a real public API"]},
+     { g:"Know they exist", skills:[
+       "SaaS adapters: SuccessFactors, Ariba, Concur",
+       "Kafka, JDBC/Database",
+       "AS2 / AS4 for B2B"]}
+   ], done:"Your iFlow pulls live data from an external system." },
+
+ { n:4, name:"Shaping Data", wk:"Weeks 5–7", c:"#1CB6AC", tag:"Translate anything into anything.",
+   groups:[
+     { g:"Formats & converters", skills:[
+       "XML, JSON and CSV structure",
+       "XML ↔ JSON converter",
+       "CSV ↔ XML converter",
+       "Base64 encode/decode, GZIP"]},
+     { g:"Mapping", skills:[
+       "Content Modifier in depth",
+       "Graphical Message Mapping",
+       "Standard functions and node functions",
+       "UDFs — Groovy/JS snippets inside the mapping",
+       "Value Mapping — code-list translation",
+       "XSLT mapping — when graphical hits its wall"]},
+     { g:"Enrich & reduce", skills:[
+       "Content Enricher — merge a second payload",
+       "Filter (XPath) to trim a payload",
+       "Message Digest and XML Validator"]}
+   ], done:"You turned a JSON payload into differently-structured XML." },
+
+ { n:5, name:"Flow Logic", wk:"Weeks 7–9", c:"#26C08C", tag:"Send data down the right path.",
+   groups:[
+     { g:"Routing", skills:[
+       "Router — content-based routing",
+       "Recipient list / dynamic routing (concept)"]},
+     { g:"Split & rejoin", skills:[
+       "Splitter — general vs iterating",
+       "Streaming splitter — the memory-safe way",
+       "Gather",
+       "Join",
+       "Aggregator — collect many into one over time"]},
+     { g:"Fan-out & reuse", skills:[
+       "Multicast — parallel and sequential",
+       "Local Integration Process",
+       "Process Call",
+       "Looping Process Call"]}
+   ], done:"You built a flow that routes messages by their content." },
+
+ { n:6, name:"Groovy & Custom Logic", wk:"Weeks 9–10", c:"#52C56E", tag:"Your Python brain, in a CPI uniform.",
+   groups:[
+     { g:"The contract", skills:[
+       "Message processData(Message message): get, modify, set, return",
+       "Read and write the body",
+       "Read and write headers and properties"]},
+     { g:"Practical scripting", skills:[
+       "Parse XML in Groovy",
+       "Parse JSON in Groovy",
+       "Log to the MPL from a script",
+       "Throw and shape exceptions"]},
+     { g:"Discipline & safety", skills:[
+       "Memory: DOM vs SAX / streaming — don't crash the node",
+       "Script only when a standard step can't",
+       "JavaScript step and reusable script collections"]}
+   ], done:"You wrote a script that modifies a payload and logs a value." },
+
+ { n:7, name:"Error Handling & Reliability", wk:"Weeks 10–12", c:"#86C74F", tag:"The stop that makes you employable.",
+   groups:[
+     { g:"Catching failure", skills:[
+       "Exception Subprocess — CPI's try-catch",
+       "Error Start Event",
+       "Custom error responses",
+       "Escalation and alerting on failure"]},
+     { g:"Retry & delivery", skills:[
+       "Retry and redelivery strategies",
+       "JMS queues — decoupling and Exactly-Once",
+       "Dead-letter handling (concept)"]},
+     { g:"Persistence & idempotency", skills:[
+       "Data Store: write, get, select, delete",
+       "Variables (local/global) and Write Variables",
+       "Number Ranges",
+       "Idempotent Process Call — deduplication",
+       "Transaction boundaries"]}
+   ], done:"Your flow catches a failure gracefully instead of crashing." },
+
+ { n:8, name:"Security & Secrets", wk:"Weeks 12–13", c:"#B9C13A", tag:"Enterprise-grade, KSA-ready.",
+   groups:[
+     { g:"Where secrets live", skills:[
+       "Security Material overview",
+       "User Credentials (basic auth)",
+       "Secure Parameters",
+       "OAuth2: client credentials, SAML bearer, auth code"]},
+     { g:"Certificates & keys", skills:[
+       "Keystore and certificates",
+       "Client certificate authentication",
+       "Certificate-to-user mapping",
+       "Known Hosts (SSH) for SFTP",
+       "TLS, certificate renewal and keystore lifecycle"]},
+     { g:"Message-level & compliance", skills:[
+       "PGP encrypt / decrypt",
+       "Sign / verify (Encryptor, Decryptor, Signer, Verifier)",
+       "Data protection & privacy — field masking",
+       "Data residency in practice (SAMA / NCA)",
+       "The APIM shield — APIM in front of CPI, defense in depth"]}
+   ], done:"You configured credential auth and encrypted a payload." },
+
+ { n:9, name:"Monitor, Operate, Ship", wk:"Weeks 13–14", c:"#E0B02E", tag:"Make it real and production-grade.",
+   groups:[
+     { g:"Monitoring", skills:[
+       "Message Monitoring and the MPL",
+       "Log levels: None / Info / Error / Debug / Trace",
+       "Trace (~10 min) vs Debug (~24 h)",
+       "Custom payload logging — with masking",
+       "Manage stores, security material and locks",
+       "Alerting: email, Alert Notification, Cloud ALM"]},
+     { g:"Config & environments", skills:[
+       "Externalized parameters (dev / test / prod)",
+       "Configure vs Edit mode"]},
+     { g:"Ship & DevOps", skills:[
+       "Git integration — push your artifacts",
+       "Transport: MTAR / Cloud Transport Management",
+       "Packaging, naming and documentation standards",
+       "Reusability: ProcessDirect and iFlow templates"]},
+     { g:"Quality & limits", skills:[
+       "SAP Integration Flow Design Guidelines",
+       "Message and header size limits",
+       "Concurrency and parallel processing",
+       "OData pagination and batching for volume"]}
+   ], done:"You externalized a flow's config and used a trace to debug it." },
+
+ { n:10, name:"Capstone", wk:"Weeks 15–16", c:"#F5A623", tag:"Prove it, solo.",
+   groups:[
+     { g:"Design", skills:[
+       "Choose the mock supplier scenario",
+       "Sketch the end-to-end flow",
+       "Define success and error cases"]},
+     { g:"Build it alone", skills:[
+       "Ingress: SFTP or API",
+       "Mapping — including a UDF",
+       "Routing plus split / gather",
+       "Error handling with retry",
+       "Persistence / idempotency where needed"]},
+     { g:"Harden", skills:[
+       "Security material and authentication",
+       "PGP or TLS as the scenario fits",
+       "Masked payload logging",
+       "Externalized parameters"]},
+     { g:"Ship & prove", skills:[
+       "Deploy across a configuration",
+       "Git push the package",
+       "Monitor a real run end to end",
+       "Write the portfolio one-pager",
+       "Optional: map it to the C_CPI_2506 blueprint"]}
+   ], done:"A mock external system talks to SAP through a flow you built alone." }
+];
+
+const CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#0A0E1A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const KEY="cpiProgress";
+let progress={};
+const openState={};
+let mode="memory"; // 'claude' | 'local' | 'memory'
+
+const flatSkills = s => s.groups.reduce((a,gr)=>a.concat(gr.skills),[]);
+const totalOf = s => flatSkills(s).length;
+const doneOf  = i => Object.values(progress[i]||{}).filter(Boolean).length;
+const isComplete = i => doneOf(i) === totalOf(STOPS[i]);
+
+/* ---------- storage: window.storage → localStorage → memory ---------- */
+function detectStore(){
+  if(window.storage && typeof window.storage.get==="function"){ mode="claude"; return; }
+  try{ const t="__cpi_t"; localStorage.setItem(t,"1"); localStorage.removeItem(t); mode="local"; return; }catch(e){}
+  mode="memory";
+}
+async function loadProgress(){
+  try{
+    if(mode==="claude"){ const r=await window.storage.get(KEY); if(r&&r.value) progress=JSON.parse(r.value); }
+    else if(mode==="local"){ const v=localStorage.getItem(KEY); if(v) progress=JSON.parse(v); }
+  }catch(e){}
+}
+async function saveProgress(){
+  try{
+    if(mode==="claude") await window.storage.set(KEY, JSON.stringify(progress));
+    else if(mode==="local") localStorage.setItem(KEY, JSON.stringify(progress));
+  }catch(e){}
+}
+function storeMessage(){
+  if(mode==="claude") return "Progress is saved in Claude. When you publish this file locally it switches to your browser automatically.";
+  if(mode==="local")  return "Progress saves to this browser. Survives crashes and restarts. Export a backup to move it or keep it safe.";
+  return "Storage is blocked here, so progress is in-memory only. Publish the file (or run a local server) and it will save.";
+}
+
+/* ---------- status ---------- */
+function statusMap(){
+  let maxComplete=-1;
+  STOPS.forEach((s,i)=>{ if(isComplete(i)) maxComplete=i; });
+  const status={}; let hereSet=false;
+  STOPS.forEach((s,i)=>{
+    if(isComplete(i)){ status[i]="done"; return; }
+    if(i<maxComplete){ status[i]="gap"; return; }
+    if(!hereSet){ status[i]="here"; hereSet=true; return; }
+    status[i]="next";
+  });
+  return status;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const track=document.getElementById("track");
+  const status=statusMap();
+  track.innerHTML="";
+
+  STOPS.forEach((s,i)=>{
+    const st=status[i], done=doneOf(i), total=totalOf(s), pct=Math.round(done/total*100);
+    const open=openState[i] ?? (st==="here"), traveled=isComplete(i);
+
+    const el=document.createElement("div");
+    el.className="stop"+(traveled?" done":"")+(st==="here"?" here":"")+(st==="gap"?" gap":"")+(open?" open":"");
+    el.style.setProperty("--c",s.c);
+    el.style.setProperty("--rail-a",s.c);
+    el.style.setProperty("--rail-b",STOPS[Math.min(i+1,STOPS.length-1)].c);
+
+    const badge = st==="done"?'<span class="badge b-done">Cleared</span>'
+      : st==="here"?'<span class="badge b-here">You are here</span>'
+      : st==="gap"?'<span class="badge b-gap">Revisit</span>'
+      : `<span class="badge b-next">${s.wk.replace('Weeks ','Wk ').replace('Week ','Wk ')}</span>`;
+
+    let flat=-1;
+    const skillsHtml = s.groups.map((gr,gi)=>{
+      const label=`<div class="group-label${gi===0?' first':''}">${gr.g}</div>`;
+      const items=gr.skills.map(sk=>{
+        flat++; const j=flat, on=progress[i]&&progress[i][j];
+        return `<div class="skill ${on?'on':''}" data-stop="${i}" data-skill="${j}" role="checkbox" aria-checked="${!!on}" tabindex="0">
+          <span class="check">${CHECK_SVG}</span><span class="skill-txt">${sk}</span></div>`;
+      }).join("");
+      return label+items;
+    }).join("");
+
+    el.innerHTML=`
+      <div class="node" aria-hidden="true">${traveled?CHECK_SVG:s.n}</div>
+      <div class="card">
+        <div class="head" tabindex="0" role="button" aria-expanded="${open}">
+          <div class="head-main">
+            <div class="wk">Stop ${s.n} &middot; ${s.wk}</div>
+            <div class="name">${s.name}</div>
+            <div class="tag">${s.tag}</div>
+          </div>
+          ${badge}<span class="chev" aria-hidden="true">›</span>
+        </div>
+        <div class="body">
+          <div class="body-inner">
+            <div class="prog-line"><div class="mini"><div class="mini-fill" style="width:${pct}%"></div></div><div class="mini-txt">${done}/${total}</div></div>
+            <div class="skills">${skillsHtml}</div>
+            <div class="done-sig"><div class="ds-label">Done signal</div><div class="ds-txt">${s.done}</div></div>
+          </div>
+        </div>
+      </div>`;
+    track.appendChild(el);
+    if(open){ const b=el.querySelector(".body"); b.style.maxHeight=b.scrollHeight+"px"; }
+  });
+
+  wireEvents();
+  updateDash(status);
+}
+
+function updateDash(status){
+  const total=STOPS.reduce((a,s)=>a+totalOf(s),0);
+  const doneCount=STOPS.reduce((a,s,i)=>a+doneOf(i),0);
+  const stopsDone=STOPS.filter((s,i)=>isComplete(i)).length;
+  const pct=Math.round(doneCount/total*100);
+  document.getElementById("pct").innerHTML=pct+'<span>%</span>';
+  document.getElementById("skillsDone").textContent=doneCount;
+  document.getElementById("skillsTotal").textContent=total;
+  document.getElementById("stopsDone").textContent=stopsDone;
+  document.getElementById("barFill").style.width=pct+"%";
+
+  const order=["here","gap","next"]; let target=null;
+  for(const kind of order){
+    for(let i=0;i<STOPS.length;i++){
+      if(status[i]!==kind) continue;
+      const fs=flatSkills(STOPS[i]);
+      for(let j=0;j<fs.length;j++){ if(!(progress[i]&&progress[i][j])){ target={i,j,label:fs[j]}; break; } }
+      if(target) break;
+    }
+    if(target) break;
+  }
+  const nb=document.getElementById("nextBody");
+  nb.innerHTML = !target
+    ? "Every stop cleared. You built the thing. Go run the capstone for real."
+    : `<b>Stop ${STOPS[target.i].n} · ${STOPS[target.i].name}</b> — ${target.label}`;
+}
+
+/* ---------- events ---------- */
+function wireEvents(){
+  document.querySelectorAll(".skill").forEach(sk=>{
+    if(sk._wired) return; sk._wired=true;
+    const toggle=()=>{ const i=+sk.dataset.stop,j=+sk.dataset.skill;
+      progress[i]=progress[i]||{}; progress[i][j]=!progress[i][j]; saveProgress(); render(); };
+    sk.addEventListener("click",toggle);
+    sk.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){e.preventDefault();toggle();} });
+  });
+  document.querySelectorAll(".head").forEach(h=>{
+    if(h._wired) return; h._wired=true;
+    const stopEl=h.closest(".stop");
+    const idx=[...document.querySelectorAll(".stop")].indexOf(stopEl);
+    const toggle=()=>{ openState[idx]=!(openState[idx] ?? stopEl.classList.contains("open")); render(); };
+    h.addEventListener("click",toggle);
+    h.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){e.preventDefault();toggle();} });
+  });
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(progress,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  const d=new Date().toISOString().slice(0,10);
+  a.href=url; a.download="cpi-progress-"+d+".json"; document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+}
+function importBackup(file){
+  const r=new FileReader();
+  r.onload=()=>{ try{ progress=JSON.parse(r.result)||{}; saveProgress(); STOPS.forEach((s,i)=>delete openState[i]); render(); }
+    catch(e){ alert("That file isn't a valid progress backup."); } };
+  r.readAsText(file);
+}
+
+document.getElementById("expandAll").onclick=()=>{ STOPS.forEach((s,i)=>openState[i]=true); render(); };
+document.getElementById("collapseAll").onclick=()=>{ STOPS.forEach((s,i)=>openState[i]=false); render(); };
+document.getElementById("exportBtn").onclick=exportBackup;
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=e=>{ if(e.target.files[0]) importBackup(e.target.files[0]); e.target.value=""; };
+document.getElementById("resetBtn").onclick=async()=>{
+  if(!confirm("Reset all progress? This clears every ticked skill.")) return;
+  progress={}; STOPS.forEach((s,i)=>openState[i]=false); await saveProgress(); render();
+};
+
+/* ---------- boot ---------- */
+(async()=>{ detectStore(); await loadProgress(); document.getElementById("storeMsg").textContent=storeMessage(); render(); })();
+</script>
+</body>
+</html>
